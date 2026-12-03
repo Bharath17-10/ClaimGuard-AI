@@ -3,10 +3,15 @@ from app.models.policy import Policy
 from app.schemas.claim import ClaimCreate
 
 
-def build_claim(submission: ClaimCreate, policy: Policy | None) -> Claim:
+def build_claim(
+    submission: ClaimCreate,
+    policy: Policy | None,
+    *,
+    user_id: int,
+    claimant_name: str,
+) -> Claim:
     missing_info_flags = list(submission.missing_info_flags)
     for field in (
-        "claimant_name",
         "incident_date",
         "claimed_amount",
         "injury_or_damage_type",
@@ -39,9 +44,11 @@ def build_claim(submission: ClaimCreate, policy: Policy | None) -> Claim:
         review_reasons.append("POLICY_NOT_FOUND")
 
     return Claim(
+        user_id=user_id,
         external_claim_id=submission.external_claim_id,
+        insurance_type=submission.insurance_type.value,
         policy_id=policy.id if policy is not None else None,
-        claimant_name=submission.claimant_name,
+        claimant_name=claimant_name,
         incident_date=submission.incident_date,
         claimed_amount=submission.claimed_amount,
         injury_or_damage_type=submission.injury_or_damage_type,

@@ -4,12 +4,13 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.claim import ClaimStatus
+from app.models.insurance import InsuranceType
 
 
 class ClaimCreate(BaseModel):
+    insurance_type: InsuranceType = InsuranceType.OTHER
     external_claim_id: str | None = Field(default=None, min_length=1, max_length=100)
     policy_number: str | None = Field(default=None, min_length=1, max_length=64)
-    claimant_name: str | None = Field(default=None, min_length=1, max_length=200)
     incident_date: date | None = None
     claimed_amount: Decimal | None = Field(
         default=None, gt=0, max_digits=12, decimal_places=2
@@ -26,7 +27,9 @@ class ClaimRead(BaseModel):
 
     id: int
     external_claim_id: str | None
+    insurance_type: InsuranceType
     policy_id: int | None
+    policy_insurer_name: str | None
     claimant_name: str | None
     incident_date: date | None
     claimed_amount: Decimal | None
